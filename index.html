@@ -3794,6 +3794,50 @@
             document.getElementById(id)?.addEventListener('change', validateWithdrawalFields);
         });
 
+        function initializeBottomSheetSelects() {
+            const selects = Array.from(document.querySelectorAll('select'));
+            if (!selects.length) return;
+            const sheet = document.createElement('div');
+            sheet.id = 'GlobalSelectBottomSheet';
+            sheet.className = 'hidden fixed inset-0 z-[70] max-w-[500px] mx-auto bg-slate-900/55 backdrop-blur-sm flex items-end justify-center';
+            sheet.setAttribute('role', 'presentation');
+            sheet.innerHTML = '<section class="bg-white w-full rounded-t-3xl p-5 pb-7 shadow-2xl max-h-[78vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="globalSelectTitle" onclick="event.stopPropagation()"><div class="flex justify-center"><span class="w-10 h-1.5 rounded-full bg-slate-200"></span></div><div class="flex items-center justify-between gap-3 mt-3"><h3 id="globalSelectTitle" class="font-bold text-slate-900 text-base"></h3><button type="button" id="globalSelectClose" class="p-2 rounded-xl bg-slate-100 text-slate-500" aria-label="Tutup">✕</button></div><div id="globalSelectOptions" class="overflow-y-auto space-y-2 mt-4"></div></section>';
+            document.body.appendChild(sheet);
+            const title = sheet.querySelector('#globalSelectTitle');
+            const optionsBox = sheet.querySelector('#globalSelectOptions');
+            const close = function () { sheet.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); if (sheet._trigger) sheet._trigger.focus(); };
+            sheet.addEventListener('click', close);
+            sheet.querySelector('#globalSelectClose').addEventListener('click', close);
+            document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && !sheet.classList.contains('hidden')) close(); });
+            let activeSelect = null;
+            selects.forEach(function (select) {
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = 'w-full text-left p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 flex items-center justify-between gap-3';
+                trigger.setAttribute('aria-haspopup', 'listbox');
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.dataset.selectId = select.id;
+                const refresh = function () {
+                    const selected = select.options[select.selectedIndex];
+                    trigger.innerHTML = '<span>' + (selected && selected.value ? selected.textContent : (selected ? selected.textContent : 'Pilih opsi')) + '</span><span aria-hidden="true">⌄</span>';
+                    trigger.classList.toggle('text-slate-400', !selected || !selected.value);
+                };
+                refresh();
+                trigger.addEventListener('click', function () {
+                    activeSelect = select; sheet._trigger = trigger; title.textContent = select.getAttribute('aria-label') || document.querySelector('label[for="' + select.id + '"]')?.textContent || 'Pilih opsi'; optionsBox.textContent = '';
+                    Array.from(select.options).forEach(function (option) {
+                        if (option.hidden) return;
+                        const item = document.createElement('button'); item.type = 'button'; item.className = 'w-full text-left p-3.5 rounded-xl border text-sm font-semibold transition-colors ' + (option.selected ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'); item.textContent = option.textContent; item.setAttribute('role','option'); item.setAttribute('aria-selected', String(option.selected));
+                        item.addEventListener('click', function () { select.value = option.value; select.dispatchEvent(new Event('change', { bubbles: true })); select.dispatchEvent(new Event('input', { bubbles: true })); refresh(); close(); });
+                        optionsBox.appendChild(item);
+                    });
+                    trigger.setAttribute('aria-expanded','true'); sheet.classList.remove('hidden'); document.body.classList.add('overflow-hidden');
+                });
+                select.style.display = 'none';
+                select.parentNode.insertBefore(trigger, select);
+            });
+        }
+
         syncSaldoAndQuotaUI();
         updateRekeningAndConfirmUI();
         initializeApp();
