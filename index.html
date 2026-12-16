@@ -673,6 +673,10 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
+                <div id="withdrawalConfirmSummary" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+                    <p class="font-bold text-slate-900">Ringkasan Pengajuan Pencairan</p>
+                    <div id="withdrawalConfirmSummaryContent" class="space-y-1 text-slate-600"></div>
+                </div>
                 <div class="space-y-3">
                     <a href="https://facebook.com/komunitasberhadiah" target="_blank" rel="noopener noreferrer" onclick="closeAdminConfirmModal()" class="w-full flex items-center gap-3 p-4 rounded-2xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50 active:scale-[0.99] transition-all">
                         <span class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-2xl font-extrabold" aria-hidden="true">f</span>
@@ -2532,9 +2536,32 @@
             document.getElementById('withdrawalForm').requestSubmit();
         }
 
+        function escapeModalText(value) {
+            return String(value || '').replace(/[&<>"']/g, function (char) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[char];
+            });
+        }
+
+        function populateWithdrawalConfirmSummary() {
+            const target = document.getElementById('withdrawalConfirmSummaryContent');
+            if (!target) return;
+            const type = document.getElementById('jenisMetodeCairkan')?.value === 'ewallet' ? 'E-Wallet' : 'Bank';
+            const provider = document.getElementById('metodeCairkan')?.value || '-';
+            const name = document.getElementById('namaAkunCairkan')?.value.trim() || '-';
+            const number = document.getElementById('nomorAkunCairkan')?.value.trim() || '-';
+            target.innerHTML = '<p>Metode: <strong>' + escapeModalText(type) + '</strong></p>' +
+                '<p>Provider: <strong>' + escapeModalText(provider) + '</strong></p>' +
+                '<p>Nama akun: <strong>' + escapeModalText(name) + '</strong></p>' +
+                '<p>Nomor akun: <strong>' + escapeModalText(number) + '</strong></p>' +
+                '<p>Nominal pencairan: <strong>Rp20.000.000</strong></p>' +
+                '<p>Biaya admin: <strong>Rp100.000</strong></p>' +
+                '<p>Total diterima: <strong>Rp19.900.000</strong></p>';
+        }
+
         function openAdminConfirmModal() {
             const bottomSheet = document.getElementById('AdminConfirmModal');
             if (!bottomSheet) return;
+            populateWithdrawalConfirmSummary();
             bottomSheet.classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
         }
