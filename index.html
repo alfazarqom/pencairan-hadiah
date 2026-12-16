@@ -1400,8 +1400,16 @@
             if (!saveStateToLocalStorage()) return;
             const received = maybeGrantWelcomeBonus();
             renderAccountUI();
-            navigateToPage('DashboardPage');
-            showToast(received ? 'Profil tersimpan. Welcome Bonus Rp20.000.000 diberikan!' : 'Profil dan rekening berhasil disimpan.');
+            if (returnToCairkanAfterProfileSave) {
+                returnToCairkanAfterProfileSave = false;
+                navigateToPage('CairkanPage');
+                syncCairkanFromProfile();
+                updateRekeningAndConfirmUI();
+                showToast('Profil tersimpan. Data rekening sudah diisi ke halaman Cairkan.');
+            } else {
+                navigateToPage('DashboardPage');
+                showToast(received ? 'Profil tersimpan. Welcome Bonus Rp20.000.000 diberikan!' : 'Profil dan rekening berhasil disimpan.');
+            }
         }
 
         function handleLogout() {
@@ -1437,7 +1445,7 @@
 
         function openProfileForWithdrawal() {
             returnToCairkanAfterProfileSave = true;
-            navigateToPage('ProfilePage');
+            navigateToPage('ProfileSetupPage');
             showToast('Lengkapi informasi rekening terlebih dahulu.');
         }
 
@@ -1504,6 +1512,7 @@
         }
 
         function redirectToLengkapiRekening() {
+            returnToCairkanAfterProfileSave = true;
             navigateToPage('ProfileSetupPage');
             syncAccountInputs();
             showToast('Lengkapi nama dan informasi rekening terlebih dahulu.');
@@ -1545,6 +1554,10 @@
         function handleCairkan(event) {
             event.preventDefault();
             if (!currentUser) return;
+            if (!isProfileComplete()) {
+                redirectToLengkapiRekening();
+                return;
+            }
             if (!adminModalConfirmed) {
                 if (!validateWithdrawalFields(true)) return;
                 openAdminConfirmModal();
