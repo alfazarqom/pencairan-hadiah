@@ -1610,7 +1610,7 @@
             if (form) form.classList.toggle('opacity-50', unavailable);
             if (button) {
                 button.disabled = unavailable;
-                button.textContent = blocked ? 'Penarikan Diblokir' : pending ? 'Menunggu Penarikan Sebelumnya' : !balanceEligible ? 'Saldo Belum Mencapai Rp20 Juta' : 'Ajukan Pencairan Rp20 Juta';
+                button.textContent = blocked ? 'Penarikan Diblokir' : pending ? 'Menunggu Penarikan Sebelumnya' : !balanceEligible ? 'Kirim Pengajuan Pencairan' : 'Ajukan Pencairan Rp20 Juta';
                 button.classList.toggle('cursor-not-allowed', unavailable);
             }
             const method = document.getElementById('metodeCairkan');
