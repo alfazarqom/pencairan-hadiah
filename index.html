@@ -436,7 +436,7 @@
                             <input id="nominalCairkan" type="number" value="20000000" min="20000000" max="20000000" step="1" readonly aria-readonly="true" class="w-full p-3.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 cursor-not-allowed">
                             <p class="mt-2 text-[11px] text-slate-500">Nominal pencairan tetap Rp20.000.000 dan tidak dapat diubah.</p>
                         </div>
-                        <div id="withdrawalFeeSummary" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                        <div id="withdrawalFeeSummary" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
                         <p class="font-bold">Biaya administrasi pencairan: Rp100.000</p>
                         <p class="mt-1">Biaya dan rincian pembayaran harus dikonfirmasi melalui proses resmi sebelum pengajuan diproses.</p>
                         <p class="mt-1 font-semibold">Total diterima setelah biaya: Rp19.900.000</p>
@@ -3841,7 +3841,7 @@
             const valid = Boolean(type && provider && validName && validNumber);
             const fee = document.getElementById('withdrawalFeeSummary');
             const button = document.getElementById('withdrawalSubmitBtn');
-            if (fee) fee.classList.toggle('hidden', !valid);
+            if (fee) fee.classList.remove('hidden');
             if (button) button.disabled = !valid;
             const numberInput = document.getElementById('nomorAkunCairkan');
             if (numberInput) {
