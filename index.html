@@ -1327,6 +1327,7 @@
                 activeButton.classList.remove('text-slate-400');
                 activeButton.classList.add('text-amber-500', 'bg-amber-50');
             }
+            if (pageId === 'CairkanPage') syncCairkanFromProfile();
             if (pageId === 'TestiVideoPage') loadTestimonialVideos();
             if (pageId === 'TestimoniPage') {
                 publicTestimonialsForceScrollToBottom = true;
@@ -1419,6 +1420,20 @@
             saveStateToLocalStorage();
         }
 
+        function syncCairkanFromProfile() {
+            if (!rekeningInfo) return;
+            const provider = document.getElementById('metodeCairkan');
+            const name = document.getElementById('namaAkunCairkan');
+            const number = document.getElementById('nomorAkunCairkan');
+            const type = document.getElementById('jenisMetodeCairkan');
+            if (provider && rekeningInfo.metode) provider.value = rekeningInfo.metode;
+            if (name) name.value = rekeningInfo.namaRekening || '';
+            if (number) number.value = rekeningInfo.nomorRekening || '';
+            if (type) type.value = /^(GoPay|OVO|DANA|ShopeePay|LinkAja|i\\.saku|Sakuku|AstraPay|Jenius)$/i.test(rekeningInfo.metode || '') ? 'ewallet' : (rekeningInfo.metode ? 'bank' : '');
+            if (typeof filterWithdrawalProviders === 'function') filterWithdrawalProviders();
+            if (typeof validateWithdrawalFields === 'function') validateWithdrawalFields();
+        }
+
         function openProfileForWithdrawal() {
             returnToCairkanAfterProfileSave = true;
             navigateToPage('ProfilePage');
@@ -1448,11 +1463,7 @@
             if (returnToCairkanAfterProfileSave) {
                 returnToCairkanAfterProfileSave = false;
                 navigateToPage('CairkanPage');
-                const methodType = document.getElementById('jenisMetodeCairkan');
-                const method = document.getElementById('metodeCairkan');
-                if (methodType) methodType.value = rekeningInfo.metode && /^(GoPay|OVO|DANA|ShopeePay|LinkAja|i\\.saku|Sakuku|AstraPay|Jenius)$/i.test(rekeningInfo.metode) ? 'ewallet' : 'bank';
-                if (method) method.value = rekeningInfo.metode;
-                validateWithdrawalFields();
+                syncCairkanFromProfile();
                 updateRekeningAndConfirmUI();
             }
         }
