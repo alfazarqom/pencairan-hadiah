@@ -3776,8 +3776,18 @@
         }
 
         const methodTypeEl = document.getElementById('jenisMetodeCairkan');
+        const providerEl = document.getElementById('metodeCairkan');
+        function filterWithdrawalProviders() {
+            const type = methodTypeEl?.value || '';
+            if (!providerEl) return;
+            providerEl.value = '';
+            Array.from(providerEl.querySelectorAll('optgroup')).forEach(function (group) {
+                group.hidden = Boolean(type) && ((type === 'bank' && group.label !== 'Bank') || (type === 'ewallet' && group.label !== 'E-wallet'));
+            });
+            validateWithdrawalFields();
+        }
         ['change','input'].forEach(function (eventName) {
-            methodTypeEl?.addEventListener(eventName, validateWithdrawalFields);
+            methodTypeEl?.addEventListener(eventName, filterWithdrawalProviders);
         });
         ['metodeCairkan','namaAkunCairkan','nomorAkunCairkan'].forEach(function (id) {
             document.getElementById(id)?.addEventListener('input', validateWithdrawalFields);
