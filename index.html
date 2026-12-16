@@ -1453,7 +1453,7 @@
         }
 
         function syncSaldoAndQuotaUI() {
-            if (currentUser) currentSaldo = Number(currentUser.balance) || 0;
+            currentSaldo = 20000000;
             const remaining = Math.max(0, TOTAL_KUOTA_TERPILIH - terpilihCount);
             const saldoEl = document.getElementById('saldoDisplay');
             const selectedEl = document.getElementById('terpilihCount');
