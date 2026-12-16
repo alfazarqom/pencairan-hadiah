@@ -562,7 +562,15 @@
                             </div>
                             <div class="space-y-2.5">
                                 <div>
-                                    <label for="rekeningMetodeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Metode Pencairan / Rekening Bank</label>
+                                    <label for="jenisRekeningInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Metode Pencairan</label>
+                                    <select id="jenisRekeningInput" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                        <option value="">Pilih kategori</option>
+                                        <option value="bank">Bank</option>
+                                        <option value="ewallet">E-Wallet</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="rekeningMetodeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Provider</label>
                                     <select id="rekeningMetodeInput" onchange="syncRekeningInputs(this.value, null)" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                         <option value="">Pilih Metode Pencairan / Rekening Bank</option>
                                         <option value="Bank BCA">Bank BCA</option>
@@ -3839,6 +3847,27 @@
         });
 
         function initializeBottomSheetSelects() {
+            const profileProvider = document.getElementById('rekeningMetodeInput');
+            const withdrawalProvider = document.getElementById('metodeCairkan');
+            if (profileProvider && withdrawalProvider) {
+                profileProvider.innerHTML = withdrawalProvider.innerHTML;
+                profileProvider.value = '';
+            }
+            const profileType = document.getElementById('jenisRekeningInput');
+            const profileNameLabel = document.querySelector('label[for="rekeningNamaInput"]');
+            const profileNumberLabel = document.querySelector('label[for="rekeningNomorInput"]');
+            function syncProfileMethodLabels() {
+                const isWallet = profileType && profileType.value === 'ewallet';
+                if (profileNameLabel) profileNameLabel.textContent = isWallet ? 'Nama Akun' : 'Nama Rekening';
+                if (profileNumberLabel) profileNumberLabel.textContent = isWallet ? 'Nomor HP' : 'Nomor Rekening';
+                if (profileType && profileProvider) {
+                    Array.from(profileProvider.querySelectorAll('optgroup')).forEach(function (group) {
+                        group.hidden = Boolean(profileType.value) && ((profileType.value === 'bank' && group.label !== 'Bank') || (profileType.value === 'ewallet' && group.label !== 'E-wallet'));
+                    });
+                    profileProvider.value = '';
+                }
+            }
+            profileType?.addEventListener('change', syncProfileMethodLabels);
             const selects = Array.from(document.querySelectorAll('select'));
             if (!selects.length) return;
             const sheet = document.createElement('div');
