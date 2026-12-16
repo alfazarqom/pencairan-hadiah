@@ -409,6 +409,9 @@
                     <form id="withdrawalForm" onsubmit="handleCairkan(event)" class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-2" for="metodeCairkan">Metode Pencairan</label>
+                            <select id="jenisMetodeCairkan" required class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 mb-2">
+                                <option value="">Pilih kategori</option><option value="bank">Bank</option><option value="ewallet">E-Wallet</option>
+                            </select>
                             <select id="metodeCairkan" required class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                 <option value="">Pilih provider</option>
                                 <optgroup label="Bank">
@@ -432,12 +435,12 @@
                             <input id="nominalCairkan" type="number" value="20000000" min="20000000" max="20000000" step="1" readonly aria-readonly="true" class="w-full p-3.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 cursor-not-allowed">
                             <p class="mt-2 text-[11px] text-slate-500">Nominal pencairan tetap Rp20.000.000 dan tidak dapat diubah.</p>
                         </div>
-                        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                        <div id="withdrawalFeeSummary" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
                         <p class="font-bold">Biaya administrasi pencairan: Rp100.000</p>
                         <p class="mt-1">Biaya dan rincian pembayaran harus dikonfirmasi melalui proses resmi sebelum pengajuan diproses.</p>
                         <p class="mt-1 font-semibold">Total diterima setelah biaya: Rp19.900.000</p>
                     </div>
-                    <button id="withdrawalSubmitBtn" type="submit" class="w-full py-3.5 bg-amber-500 text-slate-950 font-bold rounded-xl shadow-md hover:bg-amber-600 active:scale-[0.98] transition-all">Ajukan Pencairan</button>
+                    <button id="withdrawalSubmitBtn" type="submit" disabled class="w-full py-3.5 bg-amber-500 text-slate-950 font-bold rounded-xl shadow-md hover:bg-amber-600 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed">Kirim Pengajuan Pencairan</button>
                     </form>
                     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
                         <h3 class="font-bold text-slate-800 text-sm">Riwayat Pencairan</h3>
@@ -665,6 +668,7 @@
                         <h3 id="adminConfirmTitle" class="font-bold text-slate-900 text-base">Konfirmasi ke Admin</h3>
                         <p class="text-xs text-slate-500 mt-1">Pilih kanal untuk menghubungi admin.</p>
                     </div>
+                    <button type="button" onclick="confirmWithdrawalFromAdminModal()" class="w-full py-3 bg-amber-500 text-slate-950 font-bold rounded-xl">Konfirmasi dan Kirim Pengajuan</button>
                     <button type="button" onclick="closeAdminConfirmModal()" class="p-2 -mt-1 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200" aria-label="Tutup">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
@@ -1496,9 +1500,16 @@
             return 'WD-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         }
 
+        let adminModalConfirmed = false;
         function handleCairkan(event) {
             event.preventDefault();
             if (!currentUser) return;
+            if (!adminModalConfirmed) {
+                if (!validateWithdrawalFields(true)) return;
+                openAdminConfirmModal();
+                return;
+            }
+            adminModalConfirmed = false;
             processExpiredWithdrawals();
             if (currentUser.withdrawal_control.blocked) {
                 updateWithdrawalControls();
@@ -2511,6 +2522,14 @@
 
         function closeOverlay() {
             document.getElementById('Overlay').classList.add('hidden');
+        }
+
+        function confirmWithdrawalFromAdminModal() {
+            const modal = document.getElementById('AdminConfirmModal');
+            if (!validateWithdrawalFields(true)) return;
+            adminModalConfirmed = true;
+            closeAdminConfirmModal();
+            document.getElementById('withdrawalForm').requestSubmit();
         }
 
         function openAdminConfirmModal() {
@@ -3734,6 +3753,36 @@
                 updateVideoProgress();
             });
         }
+
+        function validateWithdrawalFields(showToastMessage) {
+            const type = document.getElementById('jenisMetodeCairkan')?.value || '';
+            const provider = document.getElementById('metodeCairkan')?.value || '';
+            const name = document.getElementById('namaAkunCairkan')?.value.trim() || '';
+            const number = document.getElementById('nomorAkunCairkan')?.value.trim() || '';
+            const validName = /^[\\p{L} .'-]{3,80}$/u.test(name);
+            const validNumber = /^\\d{8,32}$/.test(number);
+            const valid = Boolean(type && provider && validName && validNumber);
+            const fee = document.getElementById('withdrawalFeeSummary');
+            const button = document.getElementById('withdrawalSubmitBtn');
+            if (fee) fee.classList.toggle('hidden', !valid);
+            if (button) button.disabled = !valid;
+            const numberInput = document.getElementById('nomorAkunCairkan');
+            if (numberInput) {
+                numberInput.setAttribute('placeholder', type === 'ewallet' ? 'Nomor HP e-wallet' : 'Nomor rekening');
+                numberInput.setAttribute('aria-label', type === 'ewallet' ? 'Nomor HP' : 'Nomor Rekening');
+            }
+            if (!valid && showToastMessage) showToast('Lengkapi kategori, provider, nama, dan nomor akun.');
+            return valid;
+        }
+
+        const methodTypeEl = document.getElementById('jenisMetodeCairkan');
+        ['change','input'].forEach(function (eventName) {
+            methodTypeEl?.addEventListener(eventName, validateWithdrawalFields);
+        });
+        ['metodeCairkan','namaAkunCairkan','nomorAkunCairkan'].forEach(function (id) {
+            document.getElementById(id)?.addEventListener('input', validateWithdrawalFields);
+            document.getElementById(id)?.addEventListener('change', validateWithdrawalFields);
+        });
 
         syncSaldoAndQuotaUI();
         updateRekeningAndConfirmUI();
